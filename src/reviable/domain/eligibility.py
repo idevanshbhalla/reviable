@@ -1,4 +1,4 @@
-from reviable.domain.models import Requirement
+from reviable.domain.models import CheckResult, Decision, Requirement
 
 
 def check_value(actual, operator, wanted):
@@ -18,21 +18,25 @@ def check_value(actual, operator, wanted):
     return "pass" if matches else "fail"
 
 
-def check_requirement(requirement: Requirement, offer: dict):
-    """Fine the matching fact of the offer, then compare it."""
+def check_requirement(requirement: Requirement, offer: dict) -> CheckResult:
+    """Find the matching fact in the offer, then compare it."""
     actual = offer.get(requirement.attribute)
-    return check_value(actual, requirement.operator, requirement.value)
+    outcome = check_value(actual, requirement.operator, requirement.value)
+    return CheckResult(requirement=requirement, actual=actual, outcome=outcome)
 
-def check_requirements(requirements: list[Requirement], offer : dict):
-    """Check every requirement, then give one final answer."""
-    results = [check_requirement(requirement, offer) for requirement in requirements]
 
-    if not results:
-        return "unknown"
+def check_requirements(requirements: list[Requirement], offer: dict) -> Decision:
+    """Check every requirement, then give one final answer with its checks."""
+    checks = [check_requirement(requirement, offer) for requirement in requirements]
+    outcomes = [check.outcome for check in checks]
 
-    if "fail" in results:
-        return "fail"
+    if not outcomes:
+        final = "unknown"
+    elif "fail" in outcomes:
+        final = "fail"
+    elif "unknown" in outcomes:
+        final = "unknown"
+    else:
+        final = "pass"
 
-    if "unknown" in results:
-        return "unknown"
-    return "pass"
+    return Decision(outcome=final, checks=checks)
