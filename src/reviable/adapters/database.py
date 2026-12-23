@@ -60,6 +60,19 @@ class RecoveryRow(Base):
     data: Mapped[dict] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
+class ActionRow(Base):
+    """Who handled an alert, and what they decided."""
+
+    __tablename__ = "actions"
+
+    recovery_id: Mapped[int] = mapped_column(
+        ForeignKey("recoveries.id"), primary_key=True
+    )
+    decision: Mapped[str]
+    done_by: Mapped[str]
+    note: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
 
 def connect() -> Engine:
     """Open the database and create any missing tables."""
@@ -124,4 +137,31 @@ class Store:
         rows = self.session.scalars(
             select(RecoveryRow).where(RecoveryRow.state == "new").order_by(RecoveryRow.id)
         )
-        return [Recovery.model_validate(row.data) for row in rows]
+        return [Recovery.model_validate({**row.data, "id": row.id}) for row in rows]
+
+    def handle_recovery(self, id: int, decision: str, done_by: str, note: str) -> bool:
+        """Approve or dismiss an open alert. Return False if it is not open."""
+        handled = self.session.execute(
+            update(RecoveryRow)
+            .where(RecoveryRow.id == id, RecoveryRow.state == "new")
+            .values(state=decision)
+            .returning(RecoveryRow.id)
+        ).first()
+        if handled is None:
+            return False
+
+        self.session.add(
+            ActionRow(recovery_id=id, decision=decision, done_by=done_by, note=note)
+        )
+        self.session.flush()
+        return True
+
+    def cases(self) -> dict[str, Case]:
+        """Read every customer."""
+        rows = self.session.scalars(select(CaseRow).order_by(CaseRow.customer))
+        return {row.customer: Case.model_validate(row.data) for row in rows}
+
+    def offers(self) -> dict[str, Offer]:
+        """Read every offer."""
+        rows = self.session.scalars(select(OfferRow).order_by(OfferRow.offer))
+        return {row.offer: Offer.model_validate(row.data) for row in rows}

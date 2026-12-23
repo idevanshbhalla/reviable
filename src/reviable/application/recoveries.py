@@ -6,7 +6,7 @@ from reviable.domain.models import Case, Evaluation, Offer
 
 class Recovery(BaseModel):
     """A customer who was stuck and can now move forward."""
-
+    id : int | None = None
     customer: str
     offer: str
     before: Evaluation | None
