@@ -1,0 +1,77 @@
+:root {
+  --green: #00463c;
+  --tint: #f1f6f4;
+  --line: #cfdad6;
+  --soft: #4c5f5a;
+  font: 16px/1.5 'Segoe UI', system-ui, sans-serif;
+  color: #10201d;
+  background: #fff;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 24px; }
+h2 { font-size: 20px; }
+h3 { font-size: 18px; }
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px max(20px, calc(50vw - 540px));
+  color: #fff;
+  background: var(--green);
+}
+header label { display: flex; gap: 12px; align-items: center; }
+header input { width: 180px; }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 48px;
+  align-items: start;
+  max-width: 1120px;
+  margin: auto;
+  padding: 32px 20px;
+}
+
+article { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.offer, .hint { color: var(--soft); }
+.hint { margin-top: 12px; }
+.loading { padding: 20px; }
+
+.proof { margin: 12px 0 16px; }
+.proof dt { margin-top: 8px; font-size: 14px; font-weight: 600; color: #a3341f; }
+.proof dt.fits { color: #0b6b4f; }
+.proof dd { margin: 0; }
+
+.whatif { padding: 24px; background: var(--tint); border-radius: 10px; }
+.whatif form { display: grid; gap: 16px; margin: 16px 0; }
+.whatif form label { display: grid; gap: 4px; }
+.whatif strong { display: block; margin-top: 16px; }
+
+input, select, button {
+  min-height: 42px;
+  padding: 8px 14px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #7d918b;
+  border-radius: 6px;
+}
+header input { color: #10201d; }
+button { cursor: pointer; }
+button.main { color: #fff; background: var(--green); border-color: var(--green); }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+.buttons { display: flex; gap: 12px; }
+.whatif > div button { margin-top: 12px; }
+:focus-visible { outline: 3px solid #ff6f59; outline-offset: 2px; }
+
+.error { padding: 12px max(20px, calc(50vw - 540px)); background: #fde9e4; }
+
+@media (max-width: 800px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}

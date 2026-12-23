@@ -8,7 +8,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from reviable.adapters.database import Store, connect
-from reviable.adapters.pack import load_pack
+from reviable.adapters.pack import load_pack, Pack
 from reviable.application.describe import reasons_before, reasons_now
 from reviable.application.recoveries import Recovery, find_recoveries
 from reviable.application.sync import sync
@@ -79,6 +79,12 @@ def change_offer(store: Store, name: str, facts: Facts) -> tuple[Offer, Offer]:
             raise HTTPException(422, str(error)) from error
 
     return current, current.model_copy(update={"facts": {**current.facts, **clean}})
+
+
+@app.get("/pack")
+def get_pack() -> Pack:
+    """Show the industry settings, so the screen knows the labels."""
+    return pack
 
 
 @app.get("/alerts")

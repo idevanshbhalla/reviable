@@ -59,3 +59,10 @@ def test_wrong_input_is_refused(client):
     assert client.patch("/offers/Java", json={"fee_inr": 1}).status_code == 404
     assert client.patch("/offers/Python", json={"colour": "red"}).status_code == 422
     assert client.patch("/offers/Python", json={"fee_inr": "ask"}).status_code == 422
+
+
+
+def test_screen_can_read_the_labels(client):
+    pack = client.get("/pack").json()
+
+    assert pack["attributes"]["fee_inr"]["label"] == "Fee"
