@@ -1,0 +1,9 @@
+name: education
+
+attributes:
+  fee_inr : {label : Fee, type: number, operator : lte}
+  schedule : {label : Schedule, type : text, operator: eq}
+  education : {label : Education, type : text, operator: eq}
+
+blockers:
+  parent_approval : Waiting for a parent
