@@ -1,4 +1,13 @@
-from reviable.domain.models import CheckResult, Decision, Requirement, Status
+from reviable.domain.models import (
+    Blocker,
+    BlockerCheck,
+    CheckResult,
+    Decision,
+    Outcome,
+    Requirement,
+    Status,
+)
+
 
 def check_value(actual, operator, wanted):
     """Compare one fact about an offer with one customer requirement."""
@@ -24,21 +33,47 @@ def check_requirement(requirement: Requirement, offer: dict) -> CheckResult:
     return CheckResult(requirement=requirement, actual=actual, outcome=outcome)
 
 
+def combine_outcomes(outcomes: list[Outcome]) -> Outcome:
+    """Turn many small answers into one final answer."""
+    if not outcomes:
+        return "unknown"
+    if "fail" in outcomes:
+        return "fail"
+    if "unknown" in outcomes:
+        return "unknown"
+    return "pass"
+
+
 def check_requirements(requirements: list[Requirement], offer: dict) -> Decision:
     """Check every requirement, then give one final answer with its checks."""
     checks = [check_requirement(requirement, offer) for requirement in requirements]
     outcomes = [check.outcome for check in checks]
+    return Decision(outcome=combine_outcomes(outcomes), checks=checks)
 
-    if not outcomes:
-        final = "unknown"
-    elif "fail" in outcomes:
-        final = "fail"
-    elif "unknown" in outcomes:
-        final = "unknown"
+
+def check_blocker(blocker: Blocker, offer: dict) -> BlockerCheck:
+    """Find out if a blocker is gone. "pass" means it is gone."""
+    if blocker.cleared_by is not None:
+        outcome = "pass"
+    elif blocker.clears_when is None:
+        outcome = "fail"
     else:
-        final = "pass"
+        outcome = check_requirement(blocker.clears_when, offer).outcome
 
-    return Decision(outcome=final, checks=checks)
+    return BlockerCheck(blocker=blocker, outcome=outcome)
+
+
+def decide(needs: list[Requirement], blockers: list[Blocker], offer: dict) -> Decision:
+    """Check the needs and the blockers together."""
+    decision = check_requirements(needs, offer)
+    blocker_checks = [check_blocker(blocker, offer) for blocker in blockers]
+    outcomes = [decision.outcome] + [check.outcome for check in blocker_checks]
+
+    return Decision(
+        outcome=combine_outcomes(outcomes),
+        checks=decision.checks,
+        blocker_checks=blocker_checks,
+    )
 
 
 def get_status(decision: Decision, previous: Status | None) -> Status:

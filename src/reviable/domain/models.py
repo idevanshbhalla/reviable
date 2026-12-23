@@ -18,10 +18,24 @@ class CheckResult(BaseModel):
     actual: str | int | float | None
     outcome: Outcome
 
+class Blocker(BaseModel):
+    """A reason the customer is stuck."""
+
+    code : str
+    clears_when : Requirement | None = None
+    cleared_by : str | None = None
+
+class BlockerCheck(BaseModel):
+    """The result of checking one blocker."""
+
+    blocker : Blocker
+    outcome : Outcome
+
 class Decision(BaseModel):
-    """The final answer, with every check behind it."""
-    
-    outcome: Outcome
-    checks: list[CheckResult]
+    """The Final answer, with every check behind it."""
+
+    outcome : Outcome
+    checks : list[CheckResult]
+    blocker_checks : list[BlockerCheck] = []
 
 Status = Literal["blocked", "needs_info", "already_eligible", "newly_eligible"]
