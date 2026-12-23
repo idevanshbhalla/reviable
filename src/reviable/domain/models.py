@@ -23,3 +23,5 @@ class Decision(BaseModel):
     
     outcome: Outcome
     checks: list[CheckResult]
+
+Status = Literal["blocked", "needs_info", "already_eligible", "newly_eligible"]

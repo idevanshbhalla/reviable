@@ -18,3 +18,5 @@ def test_explains_a_text_value():
 def test_explains_a_missing_fact():
     check = check_requirement(FEE_NEED, {})
     assert explain_check(check, LABELS) == "Fee is not recorded, customer wanted 40,000 or less."
+
+    

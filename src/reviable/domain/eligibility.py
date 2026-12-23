@@ -1,5 +1,4 @@
-from reviable.domain.models import CheckResult, Decision, Requirement
-
+from reviable.domain.models import CheckResult, Decision, Requirement, Status
 
 def check_value(actual, operator, wanted):
     """Compare one fact about an offer with one customer requirement."""
@@ -40,3 +39,17 @@ def check_requirements(requirements: list[Requirement], offer: dict) -> Decision
         final = "pass"
 
     return Decision(outcome=final, checks=checks)
+
+
+def get_status(decision: Decision, previous: Status | None) -> Status:
+    """Compare the new decision with the customer's last status."""
+    if decision.outcome == "fail":
+        return "blocked"
+
+    if decision.outcome == "unknown":
+        return "needs_info"
+
+    if previous in ("blocked", "needs_info"):
+        return "newly_eligible"
+
+    return "already_eligible"
