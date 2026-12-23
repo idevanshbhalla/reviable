@@ -1,8 +1,11 @@
 from reviable.domain.models import (
     Blocker,
     BlockerCheck,
+    Case,
     CheckResult,
     Decision,
+    Evaluation,
+    Offer,
     Outcome,
     Requirement,
     Status,
@@ -75,7 +78,6 @@ def decide(needs: list[Requirement], blockers: list[Blocker], offer: dict) -> De
         blocker_checks=blocker_checks,
     )
 
-
 def get_status(decision: Decision, previous: Status | None) -> Status:
     """Compare the new decision with the customer's last status."""
     if decision.outcome == "fail":
@@ -84,7 +86,26 @@ def get_status(decision: Decision, previous: Status | None) -> Status:
     if decision.outcome == "unknown":
         return "needs_info"
 
-    if previous in ("blocked", "needs_info"):
-        return "newly_eligible"
+    if previous in (None, "already_eligible", "newly_eligible"):
+        return "already_eligible"
 
-    return "already_eligible"
+    return "newly_eligible"
+
+
+
+def evaluate(case: Case, offer: Offer, previous: Status | None) -> Evaluation:
+    """Give the final status of one customer for one offer."""
+    if case.do_not_contact:
+        return Evaluation(status="suppressed")
+
+    decision = decide(case.needs, case.blockers, offer.facts)
+    rules = check_requirements(offer.rules, case.facts)
+
+    if rules.outcome == "fail":
+        status = "ineligible"
+    elif offer.rules and rules.outcome == "unknown" and decision.outcome == "pass":
+        status = "needs_info"
+    else:
+        status = get_status(decision, previous)
+
+    return Evaluation(status=status, decision=decision, rule_checks=rules.checks)

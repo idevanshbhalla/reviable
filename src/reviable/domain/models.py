@@ -38,4 +38,35 @@ class Decision(BaseModel):
     checks : list[CheckResult]
     blocker_checks : list[BlockerCheck] = []
 
-Status = Literal["blocked", "needs_info", "already_eligible", "newly_eligible"]
+Status = Literal[
+    "suppressed",
+    "ineligible",
+    "blocked",
+    "needs_info",
+    "already_eligible",
+    "newly_eligible",
+]
+
+
+class Case(BaseModel):
+    """One customer enquiry."""
+
+    needs: list[Requirement] = []
+    blockers: list[Blocker] = []
+    facts: dict[str, str | int | float] = {}
+    do_not_contact: bool = False
+
+
+class Offer(BaseModel):
+    """One thing we can sell, such as a course or a flat."""
+
+    facts: dict[str, str | int | float] = {}
+    rules: list[Requirement] = []
+
+
+class Evaluation(BaseModel):
+    """The status of one customer for one offer, with the proof."""
+
+    status: Status
+    decision: Decision | None = None
+    rule_checks: list[CheckResult] = []
