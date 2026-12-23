@@ -1,5 +1,6 @@
 from reviable.domain.models import CheckResult
 
+
 def format_value(value):
     """Write a value the wat a person reads it."""
     if isinstance(value, str):

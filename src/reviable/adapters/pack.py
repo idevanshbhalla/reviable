@@ -4,6 +4,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel
 
+
 class Attribute(BaseModel):
     """One thing this industry cares about, such as a fee."""
 

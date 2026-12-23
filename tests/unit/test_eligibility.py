@@ -1,7 +1,9 @@
-from reviable.domain.eligibility import check_requirement, check_value
+from reviable.domain.eligibility import (
+    check_requirement,
+    check_requirements,
+    check_value,
+)
 from reviable.domain.models import Requirement
-from reviable.domain.eligibility import check_requirement, check_requirements, check_value
-
 
 
 def test_free_within_budget_passes():

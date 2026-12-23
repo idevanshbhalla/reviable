@@ -8,7 +8,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from reviable.adapters.database import Store, connect
-from reviable.adapters.pack import load_pack, Pack
+from reviable.adapters.pack import Pack, load_pack
 from reviable.application.describe import reasons_before, reasons_now
 from reviable.application.recoveries import Recovery, find_recoveries
 from reviable.application.sync import sync

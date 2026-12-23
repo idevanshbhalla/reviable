@@ -1,7 +1,16 @@
 import os
 from datetime import datetime
 
-from sqlalchemy import Engine, ForeignKey, Index, create_engine, func, select, text, update
+from sqlalchemy import (
+    Engine,
+    ForeignKey,
+    Index,
+    create_engine,
+    func,
+    select,
+    text,
+    update,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
