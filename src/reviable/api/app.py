@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from functools import lru_cache
 from typing import Annotated, Literal
 
@@ -8,11 +8,14 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from reviable.adapters.database import Store, connect
+from reviable.adapters.local_ai import NoteError, read_note
 from reviable.adapters.pack import Pack, load_pack
 from reviable.application.describe import reasons_before, reasons_now
+from reviable.application.notes import Finding, apply_findings, sort_findings
 from reviable.application.recoveries import Recovery, find_recoveries
 from reviable.application.sync import sync
-from reviable.domain.models import Offer
+from reviable.domain.eligibility import evaluate
+from reviable.domain.models import Case, Offer
 
 app = FastAPI(title="Reviable")
 pack = load_pack("packs/education.yaml")
@@ -121,3 +124,50 @@ def what_if(name: str, facts: Facts, store: StoreDep) -> list[Alert]:
     current, changed = change_offer(store, name, facts)
     recoveries = find_recoveries(store.cases(), {name: current}, {name: changed})
     return [to_alert(recovery) for recovery in recoveries]
+
+
+class Note(BaseModel):
+    """A short note about one conversation."""
+
+    text: str = Field(min_length=1, max_length=5000)
+
+
+class NoteResult(BaseModel):
+    """What the AI found, before a person confirms it."""
+
+    findings: list[Finding]
+    unclear: list[str]
+
+
+def get_reader() -> Callable:
+    """Give the AI reader. Tests replace it with a fake one."""
+    return read_note
+
+
+@app.post("/notes/read")
+def read(note: Note, reader: Annotated[Callable, Depends(get_reader)]) -> NoteResult:
+    """Ask the AI what a note says, without saving anything."""
+    try:
+        found = reader(note.text, pack)
+    except NoteError as error:
+        raise HTTPException(502, str(error)) from error
+
+    findings, unclear = sort_findings(found, note.text, pack)
+    return NoteResult(findings=findings, unclear=unclear)
+
+
+@app.post("/customers/{name}/findings")
+def save_findings(name: str, findings: list[Finding], store: StoreDep) -> list[str]:
+    """Save what a person confirmed, and return the offers that fit now."""
+    try:
+        case = apply_findings(store.cases().get(name, Case()), findings, pack)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+    offers = store.offers()
+    sync(store, {name: case}, offers)
+    return [
+        offer
+        for offer, details in offers.items()
+        if evaluate(case, details, None).status == "already_eligible"
+    ]

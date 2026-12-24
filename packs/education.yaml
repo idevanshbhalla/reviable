@@ -1,9 +1,38 @@
 name: education
 
 attributes:
-  fee_inr : {label : Fee, type: number, operator : lte}
-  schedule : {label : Schedule, type : text, operator: eq}
-  education : {label : Education, type : text, operator: eq}
+  fee_inr:
+    label: Fee
+    type: number
+    operator: lte
+    hint: the most they can pay. 40k, 40 thousand and 40 hazaar are 40000. 1 lakh is 100000
+  schedule:
+    label: Schedule
+    type: text
+    operator: eq
+    values: [weekday, weekend]
+    hint: weekend means Saturday or Sunday. weekday means Monday to Friday
+  education:
+    label: Education
+    type: text
+    operator: eq
+    values: [school, graduate]
+    about: customer
+    hint: what they study or have finished. Any degree is graduate, any class is school
 
 blockers:
-  parent_approval : Waiting for a parent
+  parent_approval: Waiting for a parent
+
+examples:
+  - note: Neha is in class 10. Papa wants to discuss it at home. They can spend 45k and she is free on Sunday.
+    answers:
+      fee_inr: {quote: They can spend 45k, value: 45000}
+      schedule: {quote: free on Sunday, value: weekend}
+      education: {quote: in class 10, value: school}
+      parent_approval: {quote: Papa wants to discuss it}
+  - note: Completed BCom. Asked about the syllabus. Only Saturday batches suit him.
+    answers:
+      education: {quote: Completed BCom, value: graduate}
+      schedule: {quote: Only Saturday batches suit him, value: weekend}
+  - note: Rahul liked the campus. Asked about placements and said he will think about it.
+    answers: {}

@@ -4,7 +4,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from reviable.adapters.database import Base, Store, connect
-from reviable.api.app import app, get_store
+from reviable.api.app import app, get_reader, get_store
+from reviable.application.notes import Finding
 from reviable.application.sync import sync
 from reviable.domain.models import Case, Offer, Requirement
 
@@ -66,3 +67,20 @@ def test_screen_can_read_the_labels(client):
     pack = client.get("/pack").json()
 
     assert pack["attributes"]["fee_inr"]["label"] == "Fee"
+
+
+def test_a_note_is_read_but_not_saved(client):
+    finding = {"kind": "need", "name": "fee_inr", "quote": "60k is fine", "value": "60000"}
+    app.dependency_overrides[get_reader] = lambda: lambda note, pack: [Finding(**finding)]
+    result = client.post("/notes/read", json={"text": "Asha says 60k is fine"}).json()
+
+    assert result == {"findings": [finding], "unclear": []}
+    assert client.get("/alerts").json() == []
+
+
+def test_confirmed_findings_can_bring_a_customer_back(client):
+    finding = {"kind": "need", "name": "fee_inr", "quote": "60k is fine", "value": "60000"}
+    fits = client.post("/customers/Asha/findings", json=[finding]).json()
+
+    assert fits == ["Python"]
+    assert [alert["customer"] for alert in client.get("/alerts").json()] == ["Asha"]

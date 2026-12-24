@@ -8,7 +8,10 @@ export type Alert = {
 
 export type Facts = Record<string, string | number>
 export type Offers = Record<string, { facts: Facts }>
-export type Pack = { attributes: Record<string, { label: string }> }
+export type Pack = {
+  attributes: Record<string, { label: string }>
+  blockers: Record<string, string>
+}
 
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, {
@@ -42,3 +45,18 @@ export const tryChange = (offer: string, facts: Facts) =>
 
 export const saveChange = (offer: string, facts: Facts) =>
   request<Alert[]>(offerPath(offer), 'PATCH', facts)
+
+export type Finding = {
+  kind: 'need' | 'fact' | 'blocker'
+  name: string
+  quote: string
+  value: string
+}
+
+export type NoteResult = { findings: Finding[]; unclear: string[] }
+
+export const readNote = (text: string) =>
+  request<NoteResult>('/notes/read', 'POST', { text })
+
+export const saveFindings = (customer: string, findings: Finding[]) =>
+  request<string[]>(`/customers/${encodeURIComponent(customer)}/findings`, 'POST', findings)

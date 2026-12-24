@@ -14,10 +14,22 @@ services:
       interval: 2s
       retries: 20
 
+  ai:
+    image: ghcr.io/ggml-org/llama.cpp:server-b13642
+    profiles: [ai]
+    command: -hf unsloth/Qwen3.5-2B-GGUF:Q4_K_M --no-mmproj -c 4096 -np 1 --reasoning-budget 0
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - models:/root/.cache
+    healthcheck:
+      start_period: 60m
+
   app:
     build: .
     environment:
       DATABASE_URL: postgresql+psycopg://reviable:reviable@db:5432/reviable
+      AI_URL: http://ai:8080/v1
     ports:
       - "127.0.0.1:8080:8000"
     depends_on:
@@ -30,3 +42,4 @@ services:
 
 volumes:
   db_data:
+  models:

@@ -42,7 +42,7 @@ export default function WhatIf({ offers, pack, onSaved }: Props) {
   const current = offers[offer].facts[attribute] ?? 'not recorded'
 
   return (
-    <section className="whatif">
+    <section className="panel">
       <h2>What if we change an offer?</h2>
       <form
         onSubmit={(event) => {

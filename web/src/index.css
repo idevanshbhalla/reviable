@@ -48,10 +48,10 @@ article { padding: 20px 0; border-bottom: 1px solid var(--line); }
 .proof dt.fits { color: #0b6b4f; }
 .proof dd { margin: 0; }
 
-.whatif { padding: 24px; background: var(--tint); border-radius: 10px; }
-.whatif form { display: grid; gap: 16px; margin: 16px 0; }
-.whatif form label { display: grid; gap: 4px; }
-.whatif strong { display: block; margin-top: 16px; }
+.panel { padding: 24px; background: var(--tint); border-radius: 10px; }
+.panel form { display: grid; gap: 16px; margin: 16px 0; }
+.panel form label { display: grid; gap: 4px; }
+.panel strong { display: block; margin-top: 16px; }
 
 input, select, button {
   min-height: 42px;
@@ -67,7 +67,7 @@ button { cursor: pointer; }
 button.main { color: #fff; background: var(--green); border-color: var(--green); }
 button:disabled { cursor: not-allowed; opacity: 0.5; }
 .buttons { display: flex; gap: 12px; }
-.whatif > div button { margin-top: 12px; }
+.panel > div button { margin-top: 12px; }
 :focus-visible { outline: 3px solid #ff6f59; outline-offset: 2px; }
 
 .error { padding: 12px max(20px, calc(50vw - 540px)); background: #fde9e4; }
@@ -75,3 +75,16 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 @media (max-width: 800px) {
   main { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
+
+.side { display: grid; gap: 24px; }
+textarea {
+  padding: 8px 14px;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #7d918b;
+  border-radius: 6px;
+  resize: vertical;
+}
+.finding { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.finding label { display: grid; gap: 4px; font-weight: 600; }
+.finding .hint { margin-top: 4px; }

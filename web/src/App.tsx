@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Alerts from './Alerts'
 import { getAlerts, getOffers, getPack, handleAlert } from './api'
 import type { Alert, Offers, Pack } from './api'
+import Note from './Note'
 import WhatIf from './WhatIf'
 
 type Data = { alerts: Alert[]; offers: Offers; pack: Pack }
@@ -65,9 +66,12 @@ export default function App() {
       {data && (
         <main>
           <Alerts alerts={data.alerts} canDecide={name.trim() !== ''} onDecide={decide} />
-          {Object.keys(data.offers).length > 0 && (
-            <WhatIf offers={data.offers} pack={data.pack} onSaved={refresh} />
-          )}
+          <div className="side">
+            <Note pack={data.pack} onSaved={refresh} />
+            {Object.keys(data.offers).length > 0 && (
+              <WhatIf offers={data.offers} pack={data.pack} onSaved={refresh} />
+            )}
+          </div>
         </main>
       )}
     </>
